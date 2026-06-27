@@ -83,7 +83,7 @@ app.post('/api/rotations', async (req, res) => {
 const distPath = join(__dirname, 'dist')
 if (existsSync(distPath)) {
   app.use(express.static(distPath))
-  app.get('*', (req, res) => res.sendFile(join(distPath, 'index.html')))
+  app.get('/{*path}', (req, res) => res.sendFile(join(distPath, 'index.html')))
 }
 
 const PORT = process.env.PORT || 3001
