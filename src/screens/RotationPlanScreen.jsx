@@ -10,7 +10,7 @@ function fmt(mins) {
 
 export default function RotationPlanScreen({
   starters, bench, result,
-  onBack, onSave,
+  onBack, onSave, onCoachView,
   activeRotationId, savedRotations,
   sharedMeta, readOnly,
 }) {
@@ -138,6 +138,9 @@ export default function RotationPlanScreen({
                 onClick={handleShare}
               >
                 {copyState === 'copied' ? '✅ Link Copied!' : '🔗 Share Link'}
+              </button>
+              <button className="btn-action coach" onClick={onCoachView}>
+                📋 Coach View
               </button>
             </div>
           )}

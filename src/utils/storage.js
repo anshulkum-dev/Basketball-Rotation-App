@@ -1,36 +1,46 @@
-const PLAYERS_KEY = 'bra_players'
-const ROTATIONS_KEY = 'bra_rotations'
+const BASE = '/api'
 
-export function loadPlayers() {
+export async function loadPlayers() {
   try {
-    return JSON.parse(localStorage.getItem(PLAYERS_KEY)) || []
+    const res = await fetch(`${BASE}/players`)
+    return await res.json()
   } catch { return [] }
 }
 
-export function savePlayers(players) {
-  localStorage.setItem(PLAYERS_KEY, JSON.stringify(players))
+export async function savePlayers(players) {
+  await fetch(`${BASE}/players`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(players),
+  })
 }
 
-export function loadRotations() {
+export async function loadRotations() {
   try {
-    return JSON.parse(localStorage.getItem(ROTATIONS_KEY)) || []
+    const res = await fetch(`${BASE}/rotations`)
+    return await res.json()
   } catch { return [] }
 }
 
-export function saveRotation(rotation) {
-  const rotations = loadRotations()
-  const existing = rotations.findIndex(r => r.id === rotation.id)
-  if (existing >= 0) {
-    rotations[existing] = rotation
-  } else {
-    rotations.unshift(rotation)
-  }
-  localStorage.setItem(ROTATIONS_KEY, JSON.stringify(rotations))
-  return rotations
+export async function saveRotations(rotations) {
+  await fetch(`${BASE}/rotations`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(rotations),
+  })
 }
 
-export function deleteRotation(id) {
-  const rotations = loadRotations().filter(r => r.id !== id)
-  localStorage.setItem(ROTATIONS_KEY, JSON.stringify(rotations))
-  return rotations
+export async function saveRotation(rotation, current) {
+  const existing = current.findIndex(r => r.id === rotation.id)
+  const updated = existing >= 0
+    ? current.map(r => r.id === rotation.id ? rotation : r)
+    : [rotation, ...current]
+  await saveRotations(updated)
+  return updated
+}
+
+export async function deleteRotation(id, current) {
+  const updated = current.filter(r => r.id !== id)
+  await saveRotations(updated)
+  return updated
 }
